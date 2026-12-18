@@ -10,12 +10,12 @@ Given a commit range, produce a PR summary and QA steps.
 /pr-writeup <from-commit>[..<to-commit>]
 
 If only one commit is provided, use that as the start and HEAD as the end.
-If no argument is provided, diff against the main branch.
+If no argument is provided, run `git fetch origin main` and compare against the branch's merge-base with main, not main's current tip: main may have moved on since the branch was created, and a two-dot diff against it pulls in unrelated files.
 
 ## Instructions
 
-1. Run `git log --oneline <range>` to see the commits in scope.
-2. Run `git diff <range>` to see the full diff.
+1. Run `git log --oneline <range>` to see the commits in scope (with no argument: `git log --oneline origin/main..HEAD`).
+2. Run `git diff <range>` to see the full diff (with no argument: `git diff origin/main...HEAD`, three dots, which diffs from the merge-base).
 3. Use that information to produce the following two sections:
 
 ---

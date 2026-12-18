@@ -1,6 +1,6 @@
 ---
 name: working-style-habits
-description: Collected personal working-style corrections from past sessions, grouped by category — collaboration & trust (external context vs. the user's stated position, trusting deliberate user edits, not anchoring a new feature on a different existing one), implementation hygiene (post-pivot abstraction audit), scope discipline (not bundling unrequested fixes into requested work), testing philosophy (discarded-vs-shipped), code style (await-chaining), engineering review rigor (DB query scan-volume), and communication discipline (closing open questions). Relevant during iterative implementation, code review, or when a disk-change notice appears — not for simple one-shot tasks.
+description: Collected personal working-style corrections from past sessions, grouped by category — collaboration & trust (external context vs. the user's stated position, trusting deliberate user edits, not anchoring a new feature on a different existing one), implementation hygiene (post-pivot abstraction audit), scope discipline (not bundling unrequested fixes into requested work, minimising the diff for human review), testing philosophy (discarded-vs-shipped, understanding a test before changing it), code style (await-chaining, spy variables named with a Spy suffix), and communication discipline (closing open questions, looking for an existing ticket before creating one). Review habits are in review-style-habits. Relevant during iterative implementation or when a disk-change notice appears — not for simple one-shot tasks.
 ---
 
 Working-style habits from real corrections in past sessions, grouped by
@@ -55,6 +55,17 @@ change. Came from: fixing an unrelated pre-existing TypeScript error in a
 model file while adding tests the user had asked for — "I told you not to
 make the change to the test model."
 
+**Minimise the diff for human review.** When editing, change only the lines
+the change needs. In prose (tool descriptions, comments, messages), reword
+only the sentence whose meaning changes, and keep the neighbouring lines'
+wording, line breaks and order. Leave out incidental refactors (new variables
+replacing untouched expressions, extracted constants, reshaped expressions)
+and don't move code unless the change requires it. Before finishing, read
+`git diff` as a reviewer would and revert any hunk the change doesn't need.
+Came from: an MCP server PR where a tool description was rewritten line by
+line, including lines whose meaning didn't change, and small refactors were
+mixed into the behaviour change — "needlessly hard to review with human eyes".
+
 ## Testing philosophy
 
 **Discarded approach ≠ bug.** An approach reconsidered and replaced
@@ -63,22 +74,26 @@ propose a regression test for it. Regression tests protect behavior that
 was actually live. Came from: framing a corrected pre-merge design as "the
 bug you caught" — "this wasn't a bug, so i don't think it needs test."
 
+**Understand a test before changing it.** Before editing a test or
+suggesting a change to one, read what it asserts and work out which parts
+are setup and which are the behaviour under test. Only then propose a
+change. Came from: proposing to lower the snapshot limit in a slow
+billing-threshold test — "the snapshot load is important. it's part of the
+test." The fix was a factory for the prior usage and a real build for the
+crossing, a pattern the file already used.
+
 ## Code style
 
 **Await-chaining.** Avoid `const x = (await fn()).prop` — await into a
 plain variable, access the property at the point of use. Stated directly as
 a dislike of inline await-then-dot-access chaining.
 
-## Engineering review rigor
-
-**DB query scan-volume on hot paths.** For a new query on a
-frequently-invoked path, check what its cost actually scales with
-(current-state size vs. an unbounded historical log), not just whether it's
-indexed — an indexed query can still scale poorly if what it scans keeps
-growing. Came from: "is the new query going to scale? the last query had
-each field backed by an index. what about the new query?" — the new query
-was indexed but scanned an app's entire unbounded quarantine history
-instead of the current build's bounded scope.
+**Spy variables end in `Spy`.** Name a variable that holds a `jest.spyOn`
+(or `vi.spyOn`) result after the method plus `Spy`, e.g.
+`listVisibleCustomerInvoicesSpy`, so an assertion reads as being about the
+spy. Apply it to spies the change adds or touches; leave others alone. Came
+from: a `// @claude` note on a test, "can you label these as spies, ie
+listVisibleCustomerInvoicesSpy", then the same for every spy the PR created.
 
 ## Communication discipline
 
@@ -88,3 +103,11 @@ explicitly close it once able to, rather than leaving it to be re-asked.
 Came from: starting to answer a DB-round-trips question, getting pulled
 into unrelated work, and having to be asked "did you answer my question
 about trips to the db?"
+
+**Look for an existing ticket before creating one.** Before creating a
+ticket, read the project's notes for the feature and search the tracker for
+one that already covers it, by the code names involved and by plain words
+for the symptom. Say what the search found before drafting. Came from:
+creating API-1357 for a 10-invoice cap that API-1318 already covered and
+that the feature's own notes named; the two tickets also disagreed on scope,
+and the new one had to be marked as a duplicate.
