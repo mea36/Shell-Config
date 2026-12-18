@@ -459,5 +459,7 @@ nmap <leader>uf zR
 
 " work specific
 " output console.log('mea36 '); below cursor
-nmap <leader>l oconsole.log(`mea36 `);<ESC>hh
+" nmap <leader>l oconsole.log(`mea36 `);<ESC>hh
+" output `// @claude ` below cursor
+nmap <leader>l o// @claude
 nnoremap <leader>lg :LazyGit<CR>
