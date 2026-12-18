@@ -180,6 +180,14 @@ require("lazy").setup({
       })
     end,
   },
+
+  -- Amp: lets the Amp CLI (`amp --ide`) see the open file, cursor and selection
+  {
+    "ampcode/amp.nvim",
+    branch = "main",
+    lazy = false,
+    opts = { auto_start = true, log_level = "info" },
+  },
 }, {
   -- lazy.nvim configuration options
   install = {
